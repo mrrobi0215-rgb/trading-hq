@@ -1,137 +1,105 @@
+
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b0a">
   <title>TRADING HQ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header class="topbar">
-    <h1>TRADING <span>HQ</span></h1>
-    <div class="status">● DEMO MODE</div>
+    <div class="brand">TRADING<span>HQ</span></div>
+    <div class="wallet-selector">
+      <span>MAIN WALLET</span>
+      <strong>USD <span>⌄</span></strong>
+    </div>
+    <button class="avatar">R</button>
   </header>
 
   <main>
-    <section class="welcome">
-      <p class="eyebrow">YOUR MARKET DASHBOARD</p>
-      <h2>Market overview</h2>
-      <p>Track the market. Learn the strategy.</p>
+    <section class="home-page page active" id="home">
+      <p class="eyebrow">TOTAL PORTFOLIO VALUE</p>
+      <h1 id="total-balance">$10,000.00</h1>
+      <p class="profit" id="daily-change">+$0.00 (0.00%) today</p>
+
+      <div class="balance-card">
+        <p>AVAILABLE BALANCE</p>
+        <h2 id="available-balance">$10,000.00</h2>
+        <button id="add-money">+ Add virtual funds</button>
+      </div>
+
+      <div class="section-heading">
+        <h2>Market overview</h2>
+        <span>TOP MOVERS</span>
+      </div>
+
+      <div id="home-markets" class="market-list"></div>
     </section>
 
-    <section class="stats">
-      <div class="card">
-        <p>Virtual balance</p>
-        <h2 id="balance">$10,000.00</h2>
+    <section class="page" id="markets">
+      <h1>Markets</h1>
+      <p class="subtitle">Explore the markets</p>
+      <div id="all-markets" class="market-list"></div>
+    </section>
+
+    <section class="page" id="trade">
+      <h1>Trade</h1>
+      <p class="subtitle">Virtual trading simulator</p>
+      <div class="balance-card">
+        <p>AVAILABLE BALANCE</p>
+        <h2 id="trade-balance">$10,000.00</h2>
       </div>
-      <div class="card">
-        <p>Today's change</p>
-        <h2 class="green">+$0.00</h2>
+      <div class="trade-form">
+        <label for="asset-select">Select asset</label>
+        <select id="asset-select">
+          <option value="AAPL">Apple</option>
+          <option value="NVDA">NVIDIA</option>
+          <option value="TSLA">Tesla</option>
+          <option value="BTC">Bitcoin</option>
+          <option value="SOL">Solana</option>
+          <option value="ETH">Ethereum</option>
+        </select>
+
+        <label for="trade-amount">Amount (USD)</label>
+        <input id="trade-amount" type="number" min="1" placeholder="Enter amount">
+
+        <button id="buy-button">Buy in demo</button>
+        <p id="trade-message"></p>
       </div>
     </section>
-<section class="card chart-section">
-  <h2>Market chart</h2>
-  <p>Apple · Demo price history</p>
 
-<div class="chart-container"><div class="stock-price">
-  <strong id="current-price">Betöltés...</strong>
-  <span id="price-change"></span>
-</div><div class="stock-price-info">
-  <div>
-    <p>LAST PRICE</p>
-    <h2 id="stock-price">--</h2>
-  </div>
+    <section class="page" id="portfolio">
+      <h1>Portfolio</h1>
+      <p class="subtitle">Your virtual investments</p>
+      <div id="portfolio-list" class="market-list"></div>
+    </section>
 
-  <div>
-    <p>PRICE CHANGE</p>
-    <h2 id="stock-change">--</h2>
-  </div>
-</div>
-  <canvas id="marketChart"></canvas>
-</div>
-
-</section>
-
-
-    <section class="card watchlist">
-    
-<section class="card watchlist">
-  <h2>Select a stock</h2>
-
-  <div class="stock-buttons">
-    <button class="stock-btn active" onclick="selectStock('AAPL')">
-      Apple <span>AAPL</span>
-    </button>
-
-    <button class="stock-btn" onclick="selectStock('NVDA')">
-      NVIDIA <span>NVDA</span>
-    </button>
-
-    <button class="stock-btn" onclick="selectStock('TSLA')">
-      Tesla <span>TSLA</span>
-    </button>
-  </div>
-</section>
-
+    <section class="page" id="profile">
+      <h1>Profile</h1>
+      <div class="profile-card">
+        <div class="profile-avatar">R</div>
+        <h2>My Account</h2>
+        <p>TRADING HQ DEMO</p>
+      </div>
+      <div class="balance-card">
+        <p>ACCOUNT TYPE</p>
+        <h2>Demo account</h2>
+        <p>Virtual funds only</p>
+      </div>
     </section>
   </main>
-<div class="market-sidebar">
- 
-<div class="market-sidebar">
-  <h2>MARKET OVERVIEW</h2>
-  <p class="market-subtitle">LIVE REFERENCE RATES</p>
 
-  <div class="market-item">
-    <span>USD / HUF</span>
-    <strong id="usd-huf">Betöltés...</strong>
-  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home">⌂<span>Home</span></button>
+    <button class="nav-btn" data-page="markets">⌁<span>Markets</span></button>
+    <button class="nav-btn" data-page="trade">⇄<span>Trade</span></button>
+    <button class="nav-btn" data-page="portfolio">▤<span>Portfolio</span></button>
+    <button class="nav-btn" data-page="profile">◉<span>Profile</span></button>
+  </nav>
 
-  <div class="market-item">
-    <span>EUR / HUF</span>
-    <strong id="eur-huf">Betöltés...</strong>
-  </div>
-
-  <div class="market-item">
-    <span>GBP / HUF</span>
-    <strong id="gbp-huf">Betöltés...</strong>
-  </div>
-
-  <div class="market-item">
-    <span>EUR / USD</span>
-    <strong id="eur-usd">Betöltés...</strong>
-  </div>
-
-  <p class="market-note" id="rate-date">
-    Árfolyamadatok betöltése...
-  </p>
-</div>
-
-
-  <div class="market-item">
-    <span>EUR / HUF</span>
-    <strong>DEMO</strong>
-    <small class="red">-0.12%</small>
-  </div>
-
-  <div class="market-item">
-    <span>GBP / HUF</span>
-    <strong>DEMO</strong>
-    <small class="green">+0.21%</small>
-  </div>
-
-  <div class="market-item">
-    <span>EUR / USD</span>
-    <strong>DEMO</strong>
-    <small class="green">+0.18%</small>
-  </div>
-
-  <p class="market-note">ILLUSTRATIVE DATA ONLY</p>
-</div>
-
-
-  <footer>TRADING HQ © 2026 · EDUCATIONAL SIMULATOR</footer>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
