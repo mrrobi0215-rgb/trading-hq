@@ -1,141 +1,447 @@
 
-// TRADING HQ - DEMO SYSTEM
-
 const wallet = {
   cash: 10000,
   holdings: {}
 };
 
 const assets = {
-  AAPL: { name: "Apple", price: 250, change: 1.82 },
-  NVDA: { name: "NVIDIA", price: 140, change: 3.45 },
-  TSLA: { name: "Tesla", price: 350, change: -1.25 },
-  BTC: { name: "Bitcoin", price: 95000, change: 2.64 },
-  SOL: { name: "Solana", price: 190, change: 4.12 },
-  ETH: { name: "Ethereum", price: 3500, change: 1.35 },
-  WBTC: { name: "Wrapped Bitcoin", price: 95000, change: 2.61 },
-  USDT: { name: "Tether", price: 1, change: 0.01 },
-  XRP: { name: "XRP", price: 2.4, change: -0.75 },
-  BNB: { name: "BNB", price: 700, change: 1.15 },
-  DOGE: { name: "Dogecoin", price: 0.32, change: 2.20 }
+  AAPL: { name: "Apple", price: 250, change: 1.25 },
+  NVDA: { name: "NVIDIA", price: 140, change: 2.45 },
+  TSLA: { name: "Tesla", price: 350, change: -1.15 },
+  BTC: { name: "Bitcoin", price: 95000, change: 1.8 },
+  ETH: { name: "Ethereum", price: 3400, change: 0.9 },
+  SOL: { name: "Solana", price: 190, change: 3.2 },
+  XRP: { name: "XRP", price: 2.2, change: -0.5 },
+  BNB: { name: "BNB", price: 700, change: 0.7 },
+  DOGE: { name: "Dogecoin", price: 0.32, change: 2.1 },
+  USDT: { name: "Tether", price: 1, change: 0 }
 };
 
-let currentCurrency = "USD";
+let selectedCurrency = "USD";
+let exchangeRates = { USD: 1, EUR: 0.92, GBP: 0.79, HUF: 390 };
+let rateHistory = { USD: [], EUR: [], GBP: [], HUF: [] };
+let transactions = [];
 
-let exchangeRates = {
-  USD: 1,
-  EUR: 0.92,
-  GBP: 0.79,
-  HUF: 390
+const currencySymbols = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  HUF: "Ft"
 };
 
-// Rates are expressed as units per 1 USD.
-const rateHistory = {
-  USD: [],
-  EUR: [],
-  GBP: [],
-  HUF: []
+const currencyNames = {
+  USD: "US Dollar",
+  EUR: "Euro",
+  GBP: "British Pound",
+  HUF: "Hungarian Forint"
 };
 
-const currencies = ["USD", "EUR", "GBP", "HUF"];
+const $ = (id) => document.getElementById(id);
 
-function formatMoney(value, currency = currentCurrency) {
-  return new Intl.NumberFormat("hu-HU", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: currency === "HUF" ? 0 : 2
-  }).format(value * exchangeRates[currency]);
+function formatMoney(value, currency = selectedCurrency) {
+  const converted = value * (exchangeRates[currency] || 1);
+
+  if (currency === "HUF") {
+    return Math.round(converted).toLocaleString("hu-HU") + " Ft";
+  }
+
+  return (currencySymbols[currency] || "$") +
+    converted.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+}
+
+function formatQuantity(value) {
+  return Number(value).toLocaleString("en-US", {
+    maximumFractionDigits: 8
+  });
+}
+
+function getPortfolioValue() {
+  let total = wallet.cash;
+
+  Object.keys(wallet.holdings).forEach(symbol => {
+    const quantity = wallet.holdings[symbol] || 0;
+    total += quantity * assets[symbol].price;
+  });
+
+  return total;
 }
 
 function updateWallet() {
-  const invested = Object.entries(wallet.holdings).reduce(
-    (total, [symbol, quantity]) =>
-      total + quantity * assets[symbol].price,
-    0
-  );
+  const total = getPortfolioValue();
 
-  const total = wallet.cash + invested;
+  if ($("total-balance")) {
+    $("total-balance").textContent = formatMoney(total);
+  }
 
-  document.getElementById("total-balance").textContent =
-    formatMoney(total);
+  if ($("available-balance")) {
+    $("available-balance").textContent = formatMoney(wallet.cash);
+  }
 
-  document.getElementById("available-balance").textContent =
-    formatMoney(wallet.cash);
+  if ($("trade-balance")) {
+    $("trade-balance").textContent = formatMoney(wallet.cash);
+  }
 
-  document.getElementById("trade-balance").textContent =
-    formatMoney(wallet.cash);
+  if ($("deposit-balance")) {
+    $("deposit-balance").textContent = formatMoney(wallet.cash);
+  }
+
+  if ($("daily-change")) {
+    $("daily-change").textContent = "DEMO MARKET";
+  }
+
+  renderMarkets();
 }
 
-function createMarketItem(symbol) {
+function renderMarketItem(symbol) {
   const asset = assets[symbol];
-  const changeClass = asset.change < 0 ? "negative" : "";
+  const changeClass = asset.change >= 0 ? "positive" : "negative";
+  const sign = asset.change > 0 ? "+" : "";
 
   return `
     <div class="market-item">
-      <div>
-        <div class="market-name">${asset.name}</div>
-        <div class="market-symbol">${symbol}</div>
+      <div class="market-left">
+        <div class="asset-icon">${symbol.slice(0, 1)}</div>
+        <div class="asset-name">
+          <strong>${asset.name}</strong>
+          <small>${symbol}</small>
+        </div>
       </div>
-      <div>
-        <div class="market-change ${changeClass}">
-          ${asset.change > 0 ? "+" : ""}${asset.change.toFixed(2)}%
-        </div>
-        <div class="market-price">
-          ${formatMoney(asset.price)}
-        </div>
+      <div class="market-right">
+        <strong>${formatMoney(asset.price, selectedCurrency)}</strong>
+        <small class="${changeClass}">${sign}${asset.change}%</small>
       </div>
     </div>
   `;
 }
 
 function renderMarkets() {
-  document.getElementById("home-markets").innerHTML =
-    ["NVDA", "AAPL", "TSLA", "BTC"]
-      .map(createMarketItem).join("");
+  const allSymbols = Object.keys(assets);
+  const homeSymbols = ["AAPL", "NVDA", "TSLA", "BTC", "ETH", "SOL"];
 
-  document.getElementById("all-markets").innerHTML =
-    Object.keys(assets).map(createMarketItem).join("");
+  if ($("market-list")) {
+    $("market-list").innerHTML =
+      allSymbols.map(renderMarketItem).join("");
+  }
+
+  if ($("home-market-list")) {
+    $("home-market-list").innerHTML =
+      homeSymbols.map(renderMarketItem).join("");
+  }
 }
 
-// TRANSFER CONVERTER
+function showPage(pageName) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
 
-function convertCurrency() {
-  const from = document.getElementById("from-currency").value;
-  const to = document.getElementById("to-currency").value;
-  const amount = Number(
-    document.getElementById("transfer-amount").value
-  );
+  const target = $(pageName + "-page");
 
-  const resultElement = document.getElementById("transfer-result");
+  if (target) {
+    target.classList.add("active");
+  }
 
-  if (!Number.isFinite(amount) || amount < 0) {
-    resultElement.textContent = "Enter a valid amount";
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
+  });
+
+  if (
+    ["deposit", "send-crypto", "qr-code", "news", "history"].includes(pageName)
+  ) {
+    document.querySelectorAll(".nav-btn").forEach(button => {
+      button.classList.toggle(button.dataset.page === "home", "active");
+    });
+  }
+
+  if (pageName === "history") renderHistory();
+  if (pageName === "qr-code") renderDemoQR();
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+document.querySelectorAll(".quick-action").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  if (button.classList.contains("nav-btn") ||
+      button.classList.contains("quick-action")) return;
+
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+if ($("currency-selector")) {
+  $("currency-selector").addEventListener("change", event => {
+    selectedCurrency = event.target.value;
+
+    if ($("profile-currency")) {
+      $("profile-currency").textContent = selectedCurrency;
+    }
+
+    updateWallet();
+    renderTransfer();
+    renderRates();
+  });
+}
+
+function showMessage(id, message, success = true) {
+  const element = $(id);
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = success ? "var(--green)" : "var(--red)";
+}
+
+function addTransaction(type, symbol, usdAmount, quantity, details = "") {
+  transactions.unshift({
+    type,
+    symbol,
+    usdAmount,
+    quantity,
+    details,
+    date: new Date().toLocaleString("hu-HU")
+  });
+
+  renderHistory();
+}
+
+function buyAsset() {
+  const symbol = $("trade-asset").value;
+  const amount = Number($("trade-amount").value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("trade-message", "Adj meg egy érvényes összeget!", false);
     return;
   }
 
-  const amountInUSD = amount / exchangeRates[from];
-  const result = amountInUSD * exchangeRates[to];
+  if (amount > wallet.cash) {
+    showMessage("trade-message", "Nincs elegendő virtuális egyenleged!", false);
+    return;
+  }
 
-  resultElement.textContent =
-    new Intl.NumberFormat("hu-HU", {
-      style: "currency",
-      currency: to,
-      maximumFractionDigits: to === "HUF" ? 0 : 2
-    }).format(result);
+  const quantity = amount / assets[symbol].price;
+
+  wallet.cash -= amount;
+  wallet.holdings[symbol] = (wallet.holdings[symbol] || 0) + quantity;
+
+  addTransaction("BUY", symbol, amount, quantity);
+  updateWallet();
+
+  $("trade-amount").value = "";
+  showMessage("trade-message", `Sikeres demóvásárlás: ${formatQuantity(quantity)} ${symbol}`);
 }
 
-// MINI CHARTS
+if ($("buy-button")) {
+  $("buy-button").addEventListener("click", buyAsset);
+}
 
-function createMiniChart(values) {
-  const width = 84;
-  const height = 32;
+function depositCrypto() {
+  const symbol = $("deposit-asset").value;
+  const amount = Number($("deposit-amount").value);
+if (amount > 10000) {
+  showMessage("deposit-message", "A maximális Deposit 10,000 USD!", false);
+  return;
+}
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("deposit-message", "Adj meg egy érvényes összeget!", false);
+    return;
+  }
+
+  if (amount > wallet.cash) {
+    showMessage("deposit-message", "Nincs elegendő virtuális egyenleged!", false);
+    return;
+  }
+
+  const quantity = amount / assets[symbol].price;
+
+  wallet.cash -= amount;
+  wallet.holdings[symbol] = (wallet.holdings[symbol] || 0) + quantity;
+
+  addTransaction("DEMO DEPOSIT", symbol, amount, quantity);
+
+  updateWallet();
+  $("deposit-amount").value = "";
+
+  showMessage(
+    "deposit-message",
+    `Sikeres demó jóváírás: ${formatQuantity(quantity)} ${symbol}`
+  );
+}
+
+if ($("deposit-button")) {
+  $("deposit-button").addEventListener("click", depositCrypto);
+}
+
+function sendCrypto() {
+  const symbol = $("send-asset").value;
+  const amount = Number($("send-amount").value);
+  const recipient = $("send-recipient").value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("send-message", "Adj meg egy érvényes összeget!", false);
+    return;
+  }
+
+  if (!recipient) {
+    showMessage("send-message", "Adj meg egy demó címzettnevet!", false);
+    return;
+  }
+
+  const quantity = amount / assets[symbol].price;
+  const available = wallet.holdings[symbol] || 0;
+
+  if (quantity > available) {
+    showMessage("send-message", "Nincs elegendő virtuális kriptód!", false);
+    return;
+  }
+
+  wallet.holdings[symbol] -= quantity;
+
+  if (wallet.holdings[symbol] < 0.000000001) {
+    wallet.holdings[symbol] = 0;
+  }
+
+  addTransaction("DEMO SEND", symbol, amount, quantity, recipient);
+
+  updateWallet();
+
+  $("send-amount").value = "";
+  $("send-recipient").value = "";
+
+  showMessage(
+    "send-message",
+    `Demó küldés rögzítve: ${formatQuantity(quantity)} ${symbol}`
+  );
+}
+
+if ($("send-button")) {
+  $("send-button").addEventListener("click", sendCrypto);
+}
+
+function renderHistory() {
+  const container = $("transaction-history");
+  if (!container) return;
+
+  if (transactions.length === 0) {
+    container.innerHTML = '<p class="muted">No demo transactions yet.</p>';
+    return;
+  }
+
+  container.innerHTML = transactions.map(transaction => `
+    <div class="market-item">
+      <div class="asset-name">
+        <strong>${transaction.type} · ${transaction.symbol}</strong>
+        <small>${transaction.date}</small>
+        ${transaction.details
+          ? `<small>Recipient: ${escapeHTML(transaction.details)}</small>`
+          : ""}
+      </div>
+      <div class="market-right">
+        <strong>${formatMoney(transaction.usdAmount)}</strong>
+        <small>${formatQuantity(transaction.quantity)} ${transaction.symbol}</small>
+      </div>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function renderDemoQR() {
+  const container = $("qr-display");
+  if (!container) return;
+
+  if (container.dataset.ready === "true") return;
+
+  const cells = [
+    "1111111001001",
+    "1000001010111",
+    "1011101010001",
+    "1011101001101",
+    "1011101010101",
+    "1000001011001",
+    "1111111010101",
+    "0000000000000",
+    "1101011011101",
+    "0010110100010",
+    "1110101110101",
+    "1001010011010",
+    "1111111010111"
+  ];
+
+  let squares = "";
+
+  cells.forEach((row, y) => {
+    [...row].forEach((cell, x) => {
+      if (cell === "1") {
+        squares += `<rect x="${x}" y="${y}" width="1" height="1" />`;
+      }
+    });
+  });
+
+  container.innerHTML = `
+    <svg viewBox="0 0 13 13" xmlns="http://www.w3.org/2000/svg"
+      role="img" aria-label="Decorative demo pattern">
+      <rect width="13" height="13" fill="white"/>
+      <g fill="black">${squares}</g>
+    </svg>
+  `;
+
+  container.dataset.ready = "true";
+}
+
+function renderTransfer() {
+  const amount = Number($("transfer-amount")?.value || 0);
+  const from = $("transfer-from")?.value || "USD";
+  const to = $("transfer-to")?.value || "HUF";
+
+  if (!Number.isFinite(amount)) return;
+
+  const usdValue = amount / (exchangeRates[from] || 1);
+  const result = usdValue * (exchangeRates[to] || 1);
+
+  if ($("transfer-result")) {
+    $("transfer-result").textContent =
+      to === "HUF"
+        ? Math.round(result).toLocaleString("hu-HU") + " Ft"
+        : (currencySymbols[to] || "") + result.toFixed(2);
+  }
+}
+
+["transfer-amount", "transfer-from", "transfer-to"].forEach(id => {
+  if ($(id)) {
+    $(id).addEventListener("input", renderTransfer);
+    $(id).addEventListener("change", renderTransfer);
+  }
+});
+
+function createSparkline(currency) {
+  const values = rateHistory[currency] || [];
 
   if (values.length < 2) {
     return `
-      <svg class="exchange-rate-chart" viewBox="0 0 84 32">
-        <line x1="0" y1="16" x2="84" y2="16"
-          stroke="#19d982" stroke-width="2"
-          stroke-linecap="round"/>
+      <svg class="sparkline" viewBox="0 0 85 30">
+        <polyline points="2,15 83,15"></polyline>
       </svg>
     `;
   }
@@ -145,61 +451,50 @@ function createMiniChart(values) {
   const range = max - min || 1;
 
   const points = values.map((value, index) => {
-    const x = (index / (values.length - 1)) * width;
-    const y = height - 3 - ((value - min) / range) * (height - 6);
+    const x = 2 + index * (81 / (values.length - 1));
+    const y = 26 - ((value - min) / range) * 22;
     return `${x},${y}`;
   }).join(" ");
 
   return `
-    <svg class="exchange-rate-chart" viewBox="0 0 84 32">
-      <polyline
-        points="${points}"
-        fill="none"
-        stroke="#19d982"
-        stroke-width="2.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
+    <svg class="sparkline" viewBox="0 0 85 30">
+      <polyline points="${points}"></polyline>
     </svg>
   `;
 }
 
-function renderExchangeRates() {
-  const list = document.getElementById("exchange-rate-list");
+function renderRates() {
+  const container = $("exchange-rate-list");
+  if (!container) return;
 
-  list.innerHTML = currencies.map(currency => {
-    // Minden sor azt mutatja, mennyit ér 1 egység HUF-ban.
-    const value = exchangeRates.HUF / exchangeRates[currency];
+  const currencies = ["USD", "EUR", "GBP", "HUF"];
 
-    const displayedValue = new Intl.NumberFormat("hu-HU", {
-      maximumFractionDigits: currency === "HUF" ? 4 : 2
-    }).format(value);
-
-    const rateText = currency === "HUF"
-      ? `1 HUF = ${displayedValue} Ft`
-      : `1 ${currency} = ${displayedValue} Ft`;
+  container.innerHTML = currencies.map(currency => {
+    const rate = exchangeRates.HUF / exchangeRates[currency];
 
     return `
       <div class="exchange-rate-item">
-        <div class="exchange-rate-code">${currency}</div>
-        ${createMiniChart(rateHistory[currency])}
-        <div class="exchange-rate-value">${rateText}</div>
+        <div class="rate-currency">${currency}</div>
+        ${createSparkline(currency)}
+        <div class="rate-value">
+          ${currency === "HUF"
+            ? "1 Ft"
+            : rate.toLocaleString("hu-HU", {
+                maximumFractionDigits: 2
+              }) + " Ft"}
+        </div>
       </div>
     `;
   }).join("");
 }
 
-// EXCHANGE RATE API
-
-async function updateExchangeRates() {
+async function fetchExchangeRates() {
   try {
     const response = await fetch(
       "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,HUF"
     );
 
-    if (!response.ok) {
-      throw new Error("Exchange rate error");
-    }
+    if (!response.ok) throw new Error("Rate request failed");
 
     const data = await response.json();
 
@@ -210,126 +505,41 @@ async function updateExchangeRates() {
       HUF: data.rates.HUF
     };
 
-    // Save historical points for the mini charts.
-    rateHistory.USD.push(exchangeRates.HUF);
-    rateHistory.EUR.push(exchangeRates.HUF / exchangeRates.EUR);
-    rateHistory.GBP.push(exchangeRates.HUF / exchangeRates.GBP);
-    rateHistory.HUF.push(1 / exchangeRates.HUF);
+    Object.keys(exchangeRates).forEach(currency => {
+      rateHistory[currency].push(exchangeRates[currency]);
 
-    currencies.forEach(currency => {
       if (rateHistory[currency].length > 20) {
         rateHistory[currency].shift();
       }
     });
 
-    renderMarkets();
+    renderRates();
+    renderTransfer();
     updateWallet();
-    convertCurrency();
-    renderExchangeRates();
 
-    document.getElementById("exchange-updated").textContent =
-      "Last updated: " + new Date().toLocaleString("hu-HU");
-
-    console.log("Exchange rates updated:", data.rates);
-
+    if ($("rates-updated")) {
+      $("rates-updated").textContent =
+        "Updated " + new Date().toLocaleTimeString("hu-HU");
+    }
   } catch (error) {
-    console.log("Exchange rate update failed:", error);
-
-    renderMarkets();
-    updateWallet();
-    convertCurrency();
-    renderExchangeRates();
-
-    document.getElementById("exchange-updated").textContent =
-      "Showing fallback reference rates";
+    console.warn("Exchange rates unavailable; using demo reference rates.");
+    renderRates();
+    renderTransfer();
   }
 }
 
-// NAVIGATION
-
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    const pageName = button.dataset.page;
-
-    document.querySelectorAll(".page").forEach(page => {
-      page.classList.remove("active");
-    });
-
-    document.getElementById(pageName).classList.add("active");
-
-    document.querySelectorAll(".nav-btn").forEach(nav => {
-      nav.classList.remove("active");
-    });
-
-    button.classList.add("active");
-  });
-});
-
-// WALLET CURRENCY
-
-document.getElementById("currency-select").addEventListener("change", event => {
-  currentCurrency = event.target.value;
+function initializeApp() {
+  updateWallet();
   renderMarkets();
-  updateWallet();
-});
+  renderHistory();
+  renderDemoQR();
+  renderTransfer();
+  renderRates();
+  fetchExchangeRates();
 
-// TRANSFER INPUTS
+  // Lekérdezés 10 percenként. A szolgáltató referenciaárfolyamai
+  // ettől még nem feltétlenül változnak minden lekérdezéskor.
+  setInterval(fetchExchangeRates, 10 * 60 * 1000);
+}
 
-document.getElementById("from-currency").addEventListener("change", convertCurrency);
-document.getElementById("to-currency").addEventListener("change", convertCurrency);
-document.getElementById("transfer-amount").addEventListener("input", convertCurrency);
-
-// DEMO BUY
-
-document.getElementById("buy-button").addEventListener("click", () => {
-  const symbol = document.getElementById("asset-select").value;
-  const amount = Number(document.getElementById("trade-amount").value);
-  const message = document.getElementById("trade-message");
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    message.textContent = "Enter a valid amount.";
-    return;
-  }
-
-  if (amount > wallet.cash) {
-    message.textContent = "Not enough virtual funds.";
-    return;
-  }
-
-  const quantity = amount / assets[symbol].price;
-
-  wallet.cash -= amount;
-  wallet.holdings[symbol] =
-    (wallet.holdings[symbol] || 0) + quantity;
-
-  message.textContent =
-    "Demo purchase successful: " + assets[symbol].name;
-
-  document.getElementById("trade-amount").value = "";
-  updateWallet();
-});
-
-// ADD VIRTUAL FUNDS
-
-document.getElementById("add-money").addEventListener("click", () => {
-  const amount = Number(
-    prompt("How much virtual money would you like to add? (USD)")
-  );
-
-  if (!Number.isFinite(amount) || amount <= 0) return;
-
-  wallet.cash += amount;
-  updateWallet();
-});
-
-// START APP
-
-renderMarkets();
-updateWallet();
-renderExchangeRates();
-convertCurrency();
-
-updateExchangeRates();
-setInterval(updateExchangeRates, 10 * 60 * 1000);
-
-console.log("TRADING HQ DEMO ONLINE");
+initializeApp();

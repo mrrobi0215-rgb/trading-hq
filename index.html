@@ -1,167 +1,340 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b0a">
+  <meta name="theme-color" content="#080a0b">
   <title>TRADING HQ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand">TRADING<span>HQ</span></div>
+  <div class="app">
 
-  <div class="wallet-selector">
-    <span>MAIN WALLET</span>
-    <select id="currency-select">
-      <option value="USD">USD $</option>
-      <option value="EUR">EUR €</option>
-      <option value="GBP">GBP £</option>
-      <option value="HUF">HUF Ft</option>
-    </select>
+    <header class="topbar">
+      <div class="brand">TRADING<span>HQ</span></div>
+
+      <div class="header-right">
+        <select id="currency-selector" aria-label="Pénznem">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="HUF">HUF</option>
+        </select>
+        <div class="avatar">R</div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- HOME -->
+      <section class="page active" id="home-page">
+        <div class="welcome">
+          <p class="muted">WELCOME BACK</p>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="balance-card">
+          <p class="muted">TOTAL PORTFOLIO VALUE</p>
+          <h2 id="total-balance">$10,000.00</h2>
+          <p id="daily-change" class="positive">+0.00% today</p>
+
+          <div class="balance-details">
+            <div>
+              <p class="muted">Available balance</p>
+              <strong id="available-balance">$10,000.00</strong>
+            </div>
+            <div>
+              <p class="muted">Account</p>
+              <strong>DEMO WALLET</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2>Quick actions</h2>
+        </div>
+
+        <div class="quick-actions">
+          <button class="quick-action" data-page="deposit">
+            <span>＋</span>
+            <small>Deposit</small>
+          </button>
+          <button class="quick-action" data-page="send-crypto">
+            <span>↗</span>
+            <small>Send Crypto</small>
+          </button>
+          <button class="quick-action" data-page="qr-code">
+            <span>▦</span>
+            <small>QR Code</small>
+          </button>
+          <button class="quick-action" data-page="news">
+            <span>▤</span>
+            <small>News</small>
+          </button>
+          <button class="quick-action" data-page="history">
+            <span>◷</span>
+            <small>History</small>
+          </button>
+          <button class="quick-action" data-page="transfer">
+            <span>⇄</span>
+            <small>Transfer</small>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <h2>Market overview</h2>
+          <button class="text-button" data-page="markets">See all</button>
+        </div>
+
+        <div class="market-list" id="home-market-list"></div>
+      </section>
+
+      <!-- MARKETS -->
+      <section class="page" id="markets-page">
+        <div class="page-heading">
+          <p class="muted">EXPLORE</p>
+          <h1>Markets</h1>
+        </div>
+        <div class="market-list" id="market-list"></div>
+      </section>
+
+      <!-- TRADE -->
+      <section class="page" id="trade-page">
+        <div class="page-heading">
+          <p class="muted">DEMO TRADING</p>
+          <h1>Trade</h1>
+        </div>
+
+        <div class="panel">
+          <p class="muted">Available balance</p>
+          <h2 id="trade-balance">$10,000.00</h2>
+        </div>
+
+        <div class="panel trade-form">
+          <label for="trade-asset">Select asset</label>
+          <select id="trade-asset">
+            <option value="AAPL">Apple</option>
+            <option value="NVDA">NVIDIA</option>
+            <option value="TSLA">Tesla</option>
+            <option value="BTC">Bitcoin</option>
+            <option value="ETH">Ethereum</option>
+            <option value="SOL">Solana</option>
+          </select>
+
+          <label for="trade-amount">Amount (USD)</label>
+          <input id="trade-amount" type="number" min="1" placeholder="Enter amount">
+
+          <button class="primary-button" id="buy-button">Buy in demo</button>
+          <p id="trade-message" class="message"></p>
+        </div>
+      </section>
+
+      <!-- TRANSFER -->
+      <section class="page" id="transfer-page">
+        <div class="page-heading">
+          <p class="muted">CURRENCY CONVERTER</p>
+          <h1>Transfer</h1>
+        </div>
+
+        <div class="panel">
+          <label for="transfer-amount">Amount</label>
+          <input id="transfer-amount" type="number" min="0" placeholder="Enter amount">
+
+          <div class="conversion-fields">
+            <div>
+              <label for="transfer-from">From</label>
+              <select id="transfer-from">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="HUF">HUF</option>
+              </select>
+            </div>
+            <div>
+              <label for="transfer-to">To</label>
+              <select id="transfer-to">
+                <option value="HUF">HUF</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="conversion-result">
+            <p class="muted">Converted amount</p>
+            <h2 id="transfer-result">0.00</h2>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2>Exchange rates</h2>
+          <span class="muted" id="rates-updated">Reference rates</span>
+        </div>
+        <div class="exchange-rate-list" id="exchange-rate-list"></div>
+      </section>
+
+      <!-- DEPOSIT -->
+      <section class="page" id="deposit-page">
+        <div class="page-heading">
+          <p class="muted">VIRTUAL WALLET</p>
+          <h1>Deposit</h1>
+        </div>
+
+        <div class="panel">
+          <p class="muted">Available demo balance</p>
+          <h2 id="deposit-balance">$10,000.00</h2>
+        </div>
+
+        <div class="panel trade-form">
+          <label for="deposit-asset">Select cryptocurrency</label>
+          <select id="deposit-asset">
+            <option value="BTC">Bitcoin (BTC)</option>
+            <option value="ETH">Ethereum (ETH)</option>
+            <option value="SOL">Solana (SOL)</option>
+            <option value="XRP">XRP</option>
+            <option value="BNB">BNB</option>
+            <option value="DOGE">Dogecoin (DOGE)</option>
+            <option value="USDT">Tether (USDT)</option>
+          </select>
+
+          <label for="deposit-amount">Amount (USD)</label>
+          <input id="deposit-amount" type="number" min="1" placeholder="Enter amount">
+
+          <button class="primary-button" id="deposit-button">Deposit in demo</button>
+          <p id="deposit-message" class="message"></p>
+        </div>
+      </section>
+
+      <!-- SEND CRYPTO -->
+      <section class="page" id="send-crypto-page">
+        <div class="page-heading">
+          <p class="muted">VIRTUAL WALLET</p>
+          <h1>Send Crypto</h1>
+        </div>
+
+        <div class="panel trade-form">
+          <label for="send-asset">Select cryptocurrency</label>
+          <select id="send-asset">
+            <option value="BTC">Bitcoin (BTC)</option>
+            <option value="ETH">Ethereum (ETH)</option>
+            <option value="SOL">Solana (SOL)</option>
+            <option value="XRP">XRP</option>
+            <option value="BNB">BNB</option>
+            <option value="DOGE">Dogecoin (DOGE)</option>
+            <option value="USDT">Tether (USDT)</option>
+          </select>
+
+          <label for="send-amount">Amount (USD value)</label>
+          <input id="send-amount" type="number" min="1" placeholder="Enter amount">
+
+          <label for="send-recipient">Demo recipient name</label>
+          <input id="send-recipient" type="text" placeholder="Enter a demo name">
+
+          <button class="primary-button" id="send-button">Send in demo</button>
+          <p id="send-message" class="message"></p>
+        </div>
+      </section>
+
+      <!-- QR CODE -->
+      <section class="page" id="qr-code-page">
+        <div class="page-heading">
+          <p class="muted">DEMO WALLET</p>
+          <h1>QR Code</h1>
+        </div>
+
+        <div class="panel qr-panel">
+          <div id="qr-display"></div>
+          <h3>TRADING HQ DEMO</h3>
+          <p class="muted">This is a demonstration screen only.</p>
+          <p class="warning-text">Not a real payment or cryptocurrency address.</p>
+        </div>
+      </section>
+
+      <!-- NEWS -->
+      <section class="page" id="news-page">
+        <div class="page-heading">
+          <p class="muted">LATEST UPDATES</p>
+          <h1>News</h1>
+        </div>
+
+        <div class="panel" id="crypto-news-list">
+          <h3>Market news</h3>
+          <p class="muted">The news feed will be added later.</p>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="page" id="history-page">
+        <div class="page-heading">
+          <p class="muted">ACCOUNT ACTIVITY</p>
+          <h1>History</h1>
+        </div>
+
+        <div class="panel" id="transaction-history">
+          <p class="muted">No demo transactions yet.</p>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page" id="profile-page">
+        <div class="page-heading">
+          <p class="muted">YOUR ACCOUNT</p>
+          <h1>Profile</h1>
+        </div>
+
+        <div class="panel profile-card">
+          <div class="avatar large">R</div>
+          <h2>Trading HQ User</h2>
+          <p class="muted">Demo account</p>
+        </div>
+
+        <div class="panel">
+          <div class="profile-row">
+            <span>Account type</span>
+            <strong>Demo</strong>
+          </div>
+          <div class="profile-row">
+            <span>Base currency</span>
+            <strong id="profile-currency">USD</strong>
+          </div>
+          <div class="profile-row">
+            <span>Platform</span>
+            <strong>TRADING HQ</strong>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-page="home">
+        <span>⌂</span>
+        <small>Home</small>
+      </button>
+      <button class="nav-btn" data-page="markets">
+        <span>▥</span>
+        <small>Markets</small>
+      </button>
+      <button class="nav-btn" data-page="trade">
+        <span>↗</span>
+        <small>Trade</small>
+      </button>
+      <button class="nav-btn" data-page="transfer">
+        <span>⇄</span>
+        <small>Transfer</small>
+      </button>
+      <button class="nav-btn" data-page="profile">
+        <span>◎</span>
+        <small>Profile</small>
+      </button>
+    </nav>
+
   </div>
 
-  <button class="avatar">R</button>
-</header>
-
-<main>
-
-  <section class="page active" id="home">
-    <p class="eyebrow">TOTAL PORTFOLIO VALUE</p>
-    <h1 id="total-balance">$10,000.00</h1>
-    <p class="profit" id="daily-change">+$0.00 today</p>
-
-    <div class="balance-card">
-      <p>AVAILABLE BALANCE</p>
-      <h2 id="available-balance">$10,000.00</h2>
-      <button id="add-money">+ Add virtual funds</button>
-    </div>
-
-    <div class="section-heading">
-      <h2>Market overview</h2>
-      <span>TOP MOVERS</span>
-    </div>
-
-    <div id="home-markets" class="market-list"></div>
-  </section>
-
-  <section class="page" id="markets">
-    <h1>Markets</h1>
-    <p class="subtitle">Explore the markets</p>
-    <div id="all-markets" class="market-list"></div>
-  </section>
-
-  <section class="page" id="trade">
-    <h1>Trade</h1>
-    <p class="subtitle">Virtual trading simulator</p>
-
-    <div class="balance-card">
-      <p>AVAILABLE BALANCE</p>
-      <h2 id="trade-balance">$10,000.00</h2>
-    </div>
-
-    <div class="trade-form">
-      <label for="asset-select">Select asset</label>
-      <select id="asset-select">
-        <option value="AAPL">Apple</option>
-        <option value="NVDA">NVIDIA</option>
-        <option value="TSLA">Tesla</option>
-        <option value="BTC">Bitcoin</option>
-        <option value="SOL">Solana</option>
-        <option value="ETH">Ethereum</option>
-      </select>
-
-      <label for="trade-amount">Amount (USD)</label>
-      <input id="trade-amount" type="number" min="1" placeholder="Enter amount">
-
-      <button id="buy-button">Buy in demo</button>
-      <p id="trade-message"></p>
-    </div>
-  </section>
-
-  <section class="page" id="transfer">
-    <h1>Transfer</h1>
-    <p class="subtitle">Currency converter</p>
-
-    <div class="trade-form">
-      <label for="from-currency">From</label>
-      <select id="from-currency">
-        <option value="USD">USD – US Dollar</option>
-        <option value="EUR">EUR – Euro</option>
-        <option value="GBP">GBP – British Pound</option>
-        <option value="HUF">HUF – Hungarian Forint</option>
-      </select>
-
-      <label for="to-currency">To</label>
-      <select id="to-currency">
-        <option value="HUF">HUF – Hungarian Forint</option>
-        <option value="USD">USD – US Dollar</option>
-        <option value="EUR">EUR – Euro</option>
-        <option value="GBP">GBP – British Pound</option>
-      </select>
-
-      <label for="transfer-amount">Amount</label>
-      <input id="transfer-amount" type="number" min="0" placeholder="Enter amount">
-
-      <h2 id="transfer-result">0.00</h2>
-    </div>
-
-    <div class="section-heading">
-      <h2>Exchange Rates</h2>
-      <span>REFERENCE RATES</span>
-    </div>
-
-    <div id="exchange-rate-list" class="exchange-rate-list"></div>
-    <p id="exchange-updated" class="subtitle"></p>
-  </section>
-
-  <section class="page" id="profile">
-    <h1>Profile</h1>
-
-    <div class="profile-card">
-      <div class="profile-avatar">R</div>
-      <h2>My Account</h2>
-      <p>TRADING HQ DEMO</p>
-    </div>
-
-    <div class="balance-card">
-      <p>ACCOUNT TYPE</p>
-      <h2>Demo account</h2>
-      <p>Virtual funds only</p>
-    </div>
-  </section>
-
-</main>
-
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-page="home">
-    <span class="nav-icon">⌂</span>
-    <span>Home</span>
-  </button>
-
-  <button class="nav-btn" data-page="markets">
-    <span class="nav-icon">⌁</span>
-    <span>Markets</span>
-  </button>
-
-  <button class="nav-btn" data-page="trade">
-    <span class="nav-icon">⇄</span>
-    <span>Trade</span>
-  </button>
-
-  <button class="nav-btn" data-page="transfer">
-    <span class="nav-icon">↔</span>
-    <span>Transfer</span>
-  </button>
-
-  <button class="nav-btn" data-page="profile">
-    <span class="nav-icon">◉</span>
-    <span>Profile</span>
-  </button>
-</nav>
-
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
