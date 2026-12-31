@@ -21,55 +21,44 @@ const assets = {
 };
 
 let currentCurrency = "USD";
-async function updateExchangeRates() {
-  try {
-    const response = await fetch(
-      "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,HUF"
-    );
 
-    if (!response.ok) {
-      throw new Error("Exchange rate error");
-    }
+let exchangeRates = {
+  USD: 1,
+  EUR: 0.92,
+  GBP: 0.79,
+  HUF: 390
+};
 
-    const data = await response.json();
+// Árfolyam-előzmények a mini grafikonokhoz
+const rateHistory = {
+  USD: [390],
+  EUR: [410],
+  GBP: [490],
+  HUF: [0.0026]
+};
 
-    exchangeRates = {
-      USD: 1,
-      EUR: data.rates.EUR,
-      GBP: data.rates.GBP,
-      HUF: data.rates.HUF
-    };
+const currencyNames = {
+  USD: "US Dollar",
+  EUR: "Euro",
+  GBP: "British Pound",
+  HUF: "Hungarian Forint"
+};
 
-    renderMarkets();
-    updateWallet();
-
-    console.log("Exchange rates updated:", data.rates);
-  } catch (error) {
-    console.log("Exchange rate update failed:", error);
-  }
-}
-
-updateExchangeRates();
-setInterval(updateExchangeRates, 10 * 60 * 1000);
-
-function formatMoney(value) {
+function formatMoney(value, currency = currentCurrency) {
   return new Intl.NumberFormat("hu-HU", {
     style: "currency",
-    currency: currentCurrency,
-    maximumFractionDigits: currentCurrency === "HUF" ? 0 : 2
-  }).format(value * exchangeRates[currentCurrency]);
+    currency,
+    maximumFractionDigits: currency === "HUF" ? 0 : 2
+  }).format(value * exchangeRates[currency]);
 }
 
-function getInvestedValue() {
-  return Object.entries(wallet.holdings).reduce(
+function updateWallet() {
+  const invested = Object.entries(wallet.holdings).reduce(
     (total, [symbol, quantity]) =>
       total + quantity * assets[symbol].price,
     0
   );
-}
 
-function updateWallet() {
-  const invested = getInvestedValue();
   const total = wallet.cash + invested;
 
   document.getElementById("total-balance").textContent =
@@ -113,11 +102,157 @@ function renderMarkets() {
     Object.keys(assets).map(createMarketItem).join("");
 }
 
-function renderPortfolio() {
-  // A Portfolio oldal már nincs a menüben.
+// TRANSFER CONVERTER
+
+function convertCurrency() {
+  const from = document.getElementById("from-currency").value;
+  const to = document.getElementById("to-currency").value;
+  const amount = Number(
+    document.getElementById("transfer-amount").value
+  );
+
+  const resultElement = document.getElementById("transfer-result");
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    resultElement.textContent = "Enter a valid amount";
+    return;
+  }
+
+  // Rates are expressed as units per 1 USD
+  const amountInUSD = amount / exchangeRates[from];
+  const result = amountInUSD * exchangeRates[to];
+
+  resultElement.textContent =
+    new Intl.NumberFormat("hu-HU", {
+      style: "currency",
+      currency: to,
+      maximumFractionDigits: to === "HUF" ? 0 : 2
+    }).format(result);
 }
 
-// Alsó menü
+// MINI CHARTS
+
+function createMiniChart(values) {
+  const width = 84;
+  const height = 32;
+
+  if (values.length < 2) {
+    return `
+      <svg class="exchange-rate-chart" viewBox="0 0 84 32">
+        <line x1="0" y1="16" x2="84" y2="16"
+          stroke="#19d982" stroke-width="2"
+          stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+
+  const points = values.map((value, index) => {
+    const x = (index / (values.length - 1)) * width;
+    const y = height - 3 - ((value - min) / range) * (height - 6);
+    return `${x},${y}`;
+  }).join(" ");
+
+  return `
+    <svg class="exchange-rate-chart" viewBox="0 0 84 32">
+      <polyline
+        points="${points}"
+        fill="none"
+        stroke="#19d982"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  `;
+}
+
+function renderExchangeRates() {
+  const list = document.getElementById("exchange-rate-list");
+
+  const currencies = ["USD", "EUR", "GBP", "HUF"];
+
+  list.innerHTML = currencies.map(currency => {
+    // Minden pénznem értéke HUF-ban
+    const value = exchangeRates.HUF / exchangeRates[currency];
+
+    const displayedValue = new Intl.NumberFormat("hu-HU", {
+      maximumFractionDigits: currency === "HUF" ? 4 : 2
+    }).format(value);
+
+    return `
+      <div class="exchange-rate-item">
+        <div class="exchange-rate-code">${currency}</div>
+
+        ${createMiniChart(rateHistory[currency])}
+
+        <div class="exchange-rate-value">
+          ${currency === "HUF"
+            ? "1 HUF = " + displayedValue + " Ft"
+            : "1 " + currency + " = " + displayedValue + " Ft"}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// EXCHANGE RATE API
+
+async function updateExchangeRates() {
+  try {
+    const response = await fetch(
+      "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,HUF"
+    );
+
+    if (!response.ok) {
+      throw new Error("Exchange rate error");
+    }
+
+    const data = await response.json();
+
+    exchangeRates = {
+      USD: 1,
+      EUR: data.rates.EUR,
+      GBP: data.rates.GBP,
+      HUF: data.rates.HUF
+    };
+
+    // Előzmények frissítése
+    rateHistory.USD.push(exchangeRates.HUF);
+    rateHistory.EUR.push(exchangeRates.HUF / exchangeRates.EUR);
+    rateHistory.GBP.push(exchangeRates.HUF / exchangeRates.GBP);
+    rateHistory.HUF.push(1 / exchangeRates.HUF);
+
+    Object.keys(rateHistory).forEach(currency => {
+      if (rateHistory[currency].length > 20) {
+        rateHistory[currency].shift();
+      }
+    });
+
+    renderMarkets();
+    updateWallet();
+    convertCurrency();
+    renderExchangeRates();
+
+    document.getElementById("exchange-updated").textContent =
+      "Last updated: " + new Date().toLocaleString("hu-HU");
+
+    console.log("Exchange rates updated:", data.rates);
+
+  } catch (error) {
+    console.log("Exchange rate update failed:", error);
+    renderExchangeRates();
+
+    document.getElementById("exchange-updated").textContent =
+      "Showing saved reference rates";
+  }
+}
+
+// NAVIGATION
+
 document.querySelectorAll(".nav-btn").forEach(button => {
   button.addEventListener("click", () => {
     const pageName = button.dataset.page;
@@ -136,14 +271,22 @@ document.querySelectorAll(".nav-btn").forEach(button => {
   });
 });
 
-// Pénznemválasztó
+// WALLET CURRENCY
+
 document.getElementById("currency-select").addEventListener("change", event => {
   currentCurrency = event.target.value;
   renderMarkets();
   updateWallet();
 });
 
-// Virtuális vásárlás
+// TRANSFER INPUTS
+
+document.getElementById("from-currency").addEventListener("change", convertCurrency);
+document.getElementById("to-currency").addEventListener("change", convertCurrency);
+document.getElementById("transfer-amount").addEventListener("input", convertCurrency);
+
+// DEMO BUY
+
 document.getElementById("buy-button").addEventListener("click", () => {
   const symbol = document.getElementById("asset-select").value;
   const amount = Number(document.getElementById("trade-amount").value);
@@ -173,7 +316,8 @@ document.getElementById("buy-button").addEventListener("click", () => {
   updateWallet();
 });
 
-// Virtuális pénz hozzáadása
+// ADD VIRTUAL FUNDS
+
 document.getElementById("add-money").addEventListener("click", () => {
   const amount = Number(
     prompt("How much virtual money would you like to add? (USD)")
@@ -185,8 +329,14 @@ document.getElementById("add-money").addEventListener("click", () => {
   updateWallet();
 });
 
-// Indítás
+// START APP
+
 renderMarkets();
 updateWallet();
+renderExchangeRates();
+convertCurrency();
+
+updateExchangeRates();
+setInterval(updateExchangeRates, 10 * 60 * 1000);
 
 console.log("TRADING HQ DEMO ONLINE");
