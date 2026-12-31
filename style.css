@@ -36,10 +36,8 @@ button {
 
 .app {
   width: 100%;
-  max-width: 1200px;
   min-height: 100vh;
-  margin: 0 auto;
-  padding-bottom: 100px;
+  padding-bottom: 90px;
 }
 
 .topbar {
@@ -49,7 +47,7 @@ button {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  background: rgba(8, 10, 11, 0.96);
+  background: #080a0b;
 }
 
 .brand {
@@ -90,6 +88,9 @@ button {
 }
 
 .main-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 30px 25px;
 }
 
@@ -134,7 +135,7 @@ button {
   border: 1px solid #174b3a;
   border-radius: 20px;
   background:
-    radial-gradient(circle at 90% 10%, rgba(0, 229, 155, 0.13), transparent 35%),
+    radial-gradient(circle at 90% 10%, rgba(0,229,155,.13), transparent 35%),
     linear-gradient(135deg, #14221e, #101615);
 }
 
@@ -205,7 +206,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  transition: 0.2s;
+  transition: .2s;
 }
 
 .quick-action:hover {
@@ -330,7 +331,7 @@ input::placeholder {
   background: var(--green);
   color: #06120d;
   font-weight: 800;
-  transition: 0.2s;
+  transition: .2s;
 }
 
 .primary-button:hover {
@@ -444,21 +445,21 @@ input::placeholder {
   border-bottom: none;
 }
 
+/* NAVIGATION - MOBILE */
+
 .bottom-nav {
   position: fixed;
   z-index: 20;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 100%;
-  max-width: 1200px;
   min-height: 75px;
   padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-around;
   align-items: center;
   border-top: 1px solid var(--border);
-  background: rgba(12, 16, 16, 0.97);
+  background: rgba(12,16,16,.97);
   backdrop-filter: blur(15px);
 }
 
@@ -473,31 +474,83 @@ input::placeholder {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  transition: color .2s ease;
 }
 
-.nav-btn span {
-  font-size: 22px;
+.nav-btn svg {
+  width: 23px;
+  height: 23px;
+  display: block;
 }
 
 .nav-btn small {
   font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .2px;
 }
 
 .nav-btn.active {
   color: var(--green);
 }
 
-@media (min-width: 700px) {
+.nav-btn.active svg {
+  filter: drop-shadow(0 0 5px rgba(0,229,155,.35));
+}
+
+/* DESKTOP - RIGHT SIDEBAR */
+
+@media (min-width: 900px) {
+  .app {
+    padding-bottom: 0;
+    padding-right: 105px;
+  }
+
+  .topbar {
+    padding: 0 40px;
+  }
+
   .main-content {
     padding: 40px;
   }
 
-  .balance-card {
-    max-width: 700px;
+  .bottom-nav {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    transform: none;
+    width: 105px;
+    min-height: 100vh;
+    height: 100vh;
+    padding: 35px 8px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    border-top: none;
+    border-left: 1px solid var(--border);
+  }
+
+  .nav-btn {
+    flex: 0 0 68px;
+    width: 85px;
+    gap: 8px;
+  }
+
+  .nav-btn svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .nav-btn small {
+    font-size: 11px;
   }
 
   .quick-actions {
     grid-template-columns: repeat(6, 1fr);
+  }
+
+  .balance-card {
+    max-width: 700px;
   }
 
   .market-list,
@@ -505,6 +558,8 @@ input::placeholder {
     max-width: 850px;
   }
 }
+
+/* SMALL SCREENS */
 
 @media (max-width: 480px) {
   .topbar {
