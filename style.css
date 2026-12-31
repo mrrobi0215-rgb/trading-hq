@@ -604,3 +604,68 @@ input::placeholder {
     width: 58px;
   }
 }
+
+/* REDEEM CODE */
+.redeem-panel {
+  margin-top: 20px;
+}
+
+.redeem-panel h2 {
+  margin: 8px 0;
+  font-size: 22px;
+}
+
+.redeem-panel input {
+  width: 100%;
+  margin: 18px 0 12px;
+  padding: 15px;
+  border: 1px solid #303a33;
+  border-radius: 12px;
+  background: #101510;
+  color: #ffffff;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.redeem-panel input:focus {
+  border-color: #19d879;
+}
+
+.redeem-panel .primary-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #19d879;
+  color: #06120b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#redeem-message {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+/* PROFILE EXTRA SECTIONS */
+.profile-extra {
+  margin-top: 20px;
+}
+
+.profile-extra h2 {
+  font-size: 22px;
+  margin: 8px 0;
+}
+
+.profile-extra .primary-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #19d879;
+  color: #06120b;
+  font-weight: 700;
+  cursor: pointer;
+}
