@@ -6,7 +6,6 @@ const wallet = {
   holdings: {}
 };
 
-// DEMO árak – egyelőre tesztadatok, nem élő árfolyamok.
 const assets = {
   AAPL: { name: "Apple", price: 250, change: 1.82 },
   NVDA: { name: "NVIDIA", price: 140, change: 3.45 },
@@ -21,11 +20,44 @@ const assets = {
   DOGE: { name: "Dogecoin", price: 0.32, change: 2.20 }
 };
 
+let currentCurrency = "USD";
+async function updateExchangeRates() {
+  try {
+    const response = await fetch(
+      "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,HUF"
+    );
+
+    if (!response.ok) {
+      throw new Error("Exchange rate error");
+    }
+
+    const data = await response.json();
+
+    exchangeRates = {
+      USD: 1,
+      EUR: data.rates.EUR,
+      GBP: data.rates.GBP,
+      HUF: data.rates.HUF
+    };
+
+    renderMarkets();
+    updateWallet();
+
+    console.log("Exchange rates updated:", data.rates);
+  } catch (error) {
+    console.log("Exchange rate update failed:", error);
+  }
+}
+
+updateExchangeRates();
+setInterval(updateExchangeRates, 10 * 60 * 1000);
+
 function formatMoney(value) {
-  return "$" + value.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+  return new Intl.NumberFormat("hu-HU", {
+    style: "currency",
+    currency: currentCurrency,
+    maximumFractionDigits: currentCurrency === "HUF" ? 0 : 2
+  }).format(value * exchangeRates[currentCurrency]);
 }
 
 function getInvestedValue() {
@@ -73,42 +105,19 @@ function createMarketItem(symbol) {
 }
 
 function renderMarkets() {
-  const home = document.getElementById("home-markets");
-  const markets = document.getElementById("all-markets");
+  document.getElementById("home-markets").innerHTML =
+    ["NVDA", "AAPL", "TSLA", "BTC"]
+      .map(createMarketItem).join("");
 
-  home.innerHTML = ["NVDA", "AAPL", "TSLA", "BTC"]
-    .map(createMarketItem).join("");
-
-  markets.innerHTML = Object.keys(assets)
-    .map(createMarketItem).join("");
+  document.getElementById("all-markets").innerHTML =
+    Object.keys(assets).map(createMarketItem).join("");
 }
 
 function renderPortfolio() {
-  const container = document.getElementById("portfolio-list");
-  const holdings = Object.entries(wallet.holdings);
-
-  if (holdings.length === 0) {
-    container.innerHTML =
-      '<p class="subtitle">You have no virtual investments yet.</p>';
-    return;
-  }
-
-  container.innerHTML = holdings.map(([symbol, quantity]) => `
-    <div class="market-item">
-      <div>
-        <div class="market-name">${assets[symbol].name}</div>
-        <div class="market-symbol">
-          ${quantity.toFixed(6)} ${symbol}
-        </div>
-      </div>
-      <div class="market-price">
-        ${formatMoney(quantity * assets[symbol].price)}
-      </div>
-    </div>
-  `).join("");
+  // A Portfolio oldal már nincs a menüben.
 }
 
-// Alsó menü működése
+// Alsó menü
 document.querySelectorAll(".nav-btn").forEach(button => {
   button.addEventListener("click", () => {
     const pageName = button.dataset.page;
@@ -124,19 +133,20 @@ document.querySelectorAll(".nav-btn").forEach(button => {
     });
 
     button.classList.add("active");
-
-    if (pageName === "portfolio") {
-      renderPortfolio();
-    }
   });
+});
+
+// Pénznemválasztó
+document.getElementById("currency-select").addEventListener("change", event => {
+  currentCurrency = event.target.value;
+  renderMarkets();
+  updateWallet();
 });
 
 // Virtuális vásárlás
 document.getElementById("buy-button").addEventListener("click", () => {
   const symbol = document.getElementById("asset-select").value;
-  const amount = Number(
-    document.getElementById("trade-amount").value
-  );
+  const amount = Number(document.getElementById("trade-amount").value);
   const message = document.getElementById("trade-message");
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -161,7 +171,6 @@ document.getElementById("buy-button").addEventListener("click", () => {
   document.getElementById("trade-amount").value = "";
 
   updateWallet();
-  renderPortfolio();
 });
 
 // Virtuális pénz hozzáadása
@@ -170,9 +179,7 @@ document.getElementById("add-money").addEventListener("click", () => {
     prompt("How much virtual money would you like to add? (USD)")
   );
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return;
-  }
+  if (!Number.isFinite(amount) || amount <= 0) return;
 
   wallet.cash += amount;
   updateWallet();
@@ -180,7 +187,6 @@ document.getElementById("add-money").addEventListener("click", () => {
 
 // Indítás
 renderMarkets();
-renderPortfolio();
 updateWallet();
 
 console.log("TRADING HQ DEMO ONLINE");
