@@ -10,13 +10,13 @@ const assets = {
   AAPL: { name: "Apple", price: 250, change: 1.82 },
   NVDA: { name: "NVIDIA", price: 140, change: 3.45 },
   TSLA: { name: "Tesla", price: 350, change: -1.25 },
-  BTC:  { name: "Bitcoin", price: 95000, change: 2.64 },
-  SOL:  { name: "Solana", price: 190, change: 4.12 },
-  ETH:  { name: "Ethereum", price: 3500, change: 1.35 },
+  BTC: { name: "Bitcoin", price: 95000, change: 2.64 },
+  SOL: { name: "Solana", price: 190, change: 4.12 },
+  ETH: { name: "Ethereum", price: 3500, change: 1.35 },
   WBTC: { name: "Wrapped Bitcoin", price: 95000, change: 2.61 },
   USDT: { name: "Tether", price: 1, change: 0.01 },
-  XRP:  { name: "XRP", price: 2.4, change: -0.75 },
-  BNB:  { name: "BNB", price: 700, change: 1.15 },
+  XRP: { name: "XRP", price: 2.4, change: -0.75 },
+  BNB: { name: "BNB", price: 700, change: 1.15 },
   DOGE: { name: "Dogecoin", price: 0.32, change: 2.20 }
 };
 
@@ -29,20 +29,15 @@ let exchangeRates = {
   HUF: 390
 };
 
-// Árfolyam-előzmények a mini grafikonokhoz
+// Rates are expressed as units per 1 USD.
 const rateHistory = {
-  USD: [390],
-  EUR: [410],
-  GBP: [490],
-  HUF: [0.0026]
+  USD: [],
+  EUR: [],
+  GBP: [],
+  HUF: []
 };
 
-const currencyNames = {
-  USD: "US Dollar",
-  EUR: "Euro",
-  GBP: "British Pound",
-  HUF: "Hungarian Forint"
-};
+const currencies = ["USD", "EUR", "GBP", "HUF"];
 
 function formatMoney(value, currency = currentCurrency) {
   return new Intl.NumberFormat("hu-HU", {
@@ -118,7 +113,6 @@ function convertCurrency() {
     return;
   }
 
-  // Rates are expressed as units per 1 USD
   const amountInUSD = amount / exchangeRates[from];
   const result = amountInUSD * exchangeRates[to];
 
@@ -173,27 +167,23 @@ function createMiniChart(values) {
 function renderExchangeRates() {
   const list = document.getElementById("exchange-rate-list");
 
-  const currencies = ["USD", "EUR", "GBP", "HUF"];
-
   list.innerHTML = currencies.map(currency => {
-    // Minden pénznem értéke HUF-ban
+    // Minden sor azt mutatja, mennyit ér 1 egység HUF-ban.
     const value = exchangeRates.HUF / exchangeRates[currency];
 
     const displayedValue = new Intl.NumberFormat("hu-HU", {
       maximumFractionDigits: currency === "HUF" ? 4 : 2
     }).format(value);
 
+    const rateText = currency === "HUF"
+      ? `1 HUF = ${displayedValue} Ft`
+      : `1 ${currency} = ${displayedValue} Ft`;
+
     return `
       <div class="exchange-rate-item">
         <div class="exchange-rate-code">${currency}</div>
-
         ${createMiniChart(rateHistory[currency])}
-
-        <div class="exchange-rate-value">
-          ${currency === "HUF"
-            ? "1 HUF = " + displayedValue + " Ft"
-            : "1 " + currency + " = " + displayedValue + " Ft"}
-        </div>
+        <div class="exchange-rate-value">${rateText}</div>
       </div>
     `;
   }).join("");
@@ -220,13 +210,13 @@ async function updateExchangeRates() {
       HUF: data.rates.HUF
     };
 
-    // Előzmények frissítése
+    // Save historical points for the mini charts.
     rateHistory.USD.push(exchangeRates.HUF);
     rateHistory.EUR.push(exchangeRates.HUF / exchangeRates.EUR);
     rateHistory.GBP.push(exchangeRates.HUF / exchangeRates.GBP);
     rateHistory.HUF.push(1 / exchangeRates.HUF);
 
-    Object.keys(rateHistory).forEach(currency => {
+    currencies.forEach(currency => {
       if (rateHistory[currency].length > 20) {
         rateHistory[currency].shift();
       }
@@ -244,10 +234,14 @@ async function updateExchangeRates() {
 
   } catch (error) {
     console.log("Exchange rate update failed:", error);
+
+    renderMarkets();
+    updateWallet();
+    convertCurrency();
     renderExchangeRates();
 
     document.getElementById("exchange-updated").textContent =
-      "Showing saved reference rates";
+      "Showing fallback reference rates";
   }
 }
 
@@ -312,7 +306,6 @@ document.getElementById("buy-button").addEventListener("click", () => {
     "Demo purchase successful: " + assets[symbol].name;
 
   document.getElementById("trade-amount").value = "";
-
   updateWallet();
 });
 
