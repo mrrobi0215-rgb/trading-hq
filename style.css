@@ -1,0 +1,322 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080a0c;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 30px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #202428;
+  padding-bottom: 22px;
+}
+
+.topbar h1 {
+  font-size: 24px;
+  letter-spacing: 3px;
+}
+
+.topbar h1 span {
+  color: #19d982;
+}
+
+.status {
+  color: #19d982;
+  font-size: 12px;
+  background: #10251c;
+  padding: 9px 13px;
+  border-radius: 20px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 55px auto;
+}
+
+.welcome {
+  margin-bottom: 35px;
+}
+
+.eyebrow {
+  color: #19d982;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+
+.welcome h2 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.welcome p:last-child {
+  color: #858b91;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: #111518;
+  border: 1px solid #242a2e;
+  border-radius: 14px;
+  padding: 25px;
+}
+
+.card p {
+  color: #858b91;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.card h2 {
+  font-size: 28px;
+}
+
+.green {
+  color: #19d982;
+}
+
+.watchlist h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.stock {
+  display: grid;
+  grid-template-columns: 1fr 1fr 80px;
+  padding: 17px 0;
+  border-top: 1px solid #242a2e;
+  align-items: center;
+}
+
+.stock strong {
+  color: #858b91;
+}
+
+.stock span:last-child {
+  text-align: right;
+  font-size: 11px;
+}
+
+footer {
+  text-align: center;
+  color: #555d63;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 70px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 18px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h2 {
+    font-size: 28px;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+  }
+}
+
+.chart-container {
+  width: 100%;
+  height: 300px;
+  margin-top: 20px;
+}
+
+#marketChart {
+  width: 100%;
+  height: 100%;
+}
+
+.market-sidebar {
+  background: #111518;
+  border: 1px solid #242a2e;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 25px;
+}
+
+.market-sidebar h2 {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.market-subtitle {
+  color: #858b91;
+  font-size: 10px;
+  margin: 10px 0 20px;
+  letter-spacing: 2px;
+}
+
+.market-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-top: 1px solid #242a2e;
+  font-size: 13px;
+  gap: 10px;
+}
+
+.market-item strong {
+  color: white;
+}
+
+.market-item small {
+  font-size: 12px;
+}
+
+.red {
+  color: #ff4545;
+}
+
+.market-note {
+  color: #555d63;
+  font-size: 9px;
+  margin-top: 15px;
+}
+
+.stock-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.stock-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 17px;
+  background: #191f23;
+  border: 1px solid #30383d;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.stock-btn span {
+  display: block;
+  color: #858b91;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.stock-btn:hover,
+.stock-btn.active {
+  border-color: #19d982;
+  background: #10251c;
+}
+
+.stock-btn.active {
+  box-shadow: 0 0 12px rgba(25, 217, 130, 0.12);
+}
+.stock-price-info {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.stock-price-info > div {
+  background: #111518;
+  border: 1px solid #252b30;
+  border-radius: 12px;
+  padding: 18px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.stock-price-info p {
+  color: #858b91;
+  font-size: 12px;
+  margin: 0 0 10px;
+  letter-spacing: 1px;
+}
+
+.stock-price-info h2 {
+  color: white;
+  font-size: 25px;
+  margin: 0;
+}
+
+#stock-change.positive {
+  color: #19d982;
+}
+
+#stock-change.negative {
+  color: #ff4545;
+}
+/* MOBILNÉZET */
+@media (max-width: 600px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .stock-price-info {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stock-price-info > div {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .stock-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stock-btn {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .chart-container {
+    height: 260px;
+  }
+
+  .market-sidebar {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+}

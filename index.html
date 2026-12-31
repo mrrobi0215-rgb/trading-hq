@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRADING HQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>TRADING <span>HQ</span></h1>
+    <div class="status">● DEMO MODE</div>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p class="eyebrow">YOUR MARKET DASHBOARD</p>
+      <h2>Market overview</h2>
+      <p>Track the market. Learn the strategy.</p>
+    </section>
+
+    <section class="stats">
+      <div class="card">
+        <p>Virtual balance</p>
+        <h2 id="balance">$10,000.00</h2>
+      </div>
+      <div class="card">
+        <p>Today's change</p>
+        <h2 class="green">+$0.00</h2>
+      </div>
+    </section>
+<section class="card chart-section">
+  <h2>Market chart</h2>
+  <p>Apple · Demo price history</p>
+
+<div class="chart-container"><div class="stock-price">
+  <strong id="current-price">Betöltés...</strong>
+  <span id="price-change"></span>
+</div><div class="stock-price-info">
+  <div>
+    <p>LAST PRICE</p>
+    <h2 id="stock-price">--</h2>
+  </div>
+
+  <div>
+    <p>PRICE CHANGE</p>
+    <h2 id="stock-change">--</h2>
+  </div>
+</div>
+  <canvas id="marketChart"></canvas>
+</div>
+
+</section>
+
+
+    <section class="card watchlist">
+    
+<section class="card watchlist">
+  <h2>Select a stock</h2>
+
+  <div class="stock-buttons">
+    <button class="stock-btn active" onclick="selectStock('AAPL')">
+      Apple <span>AAPL</span>
+    </button>
+
+    <button class="stock-btn" onclick="selectStock('NVDA')">
+      NVIDIA <span>NVDA</span>
+    </button>
+
+    <button class="stock-btn" onclick="selectStock('TSLA')">
+      Tesla <span>TSLA</span>
+    </button>
+  </div>
+</section>
+
+    </section>
+  </main>
+<div class="market-sidebar">
+ 
+<div class="market-sidebar">
+  <h2>MARKET OVERVIEW</h2>
+  <p class="market-subtitle">LIVE REFERENCE RATES</p>
+
+  <div class="market-item">
+    <span>USD / HUF</span>
+    <strong id="usd-huf">Betöltés...</strong>
+  </div>
+
+  <div class="market-item">
+    <span>EUR / HUF</span>
+    <strong id="eur-huf">Betöltés...</strong>
+  </div>
+
+  <div class="market-item">
+    <span>GBP / HUF</span>
+    <strong id="gbp-huf">Betöltés...</strong>
+  </div>
+
+  <div class="market-item">
+    <span>EUR / USD</span>
+    <strong id="eur-usd">Betöltés...</strong>
+  </div>
+
+  <p class="market-note" id="rate-date">
+    Árfolyamadatok betöltése...
+  </p>
+</div>
+
+
+  <div class="market-item">
+    <span>EUR / HUF</span>
+    <strong>DEMO</strong>
+    <small class="red">-0.12%</small>
+  </div>
+
+  <div class="market-item">
+    <span>GBP / HUF</span>
+    <strong>DEMO</strong>
+    <small class="green">+0.21%</small>
+  </div>
+
+  <div class="market-item">
+    <span>EUR / USD</span>
+    <strong>DEMO</strong>
+    <small class="green">+0.18%</small>
+  </div>
+
+  <p class="market-note">ILLUSTRATIVE DATA ONLY</p>
+</div>
+
+
+  <footer>TRADING HQ © 2026 · EDUCATIONAL SIMULATOR</footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
