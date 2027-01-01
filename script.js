@@ -543,3 +543,20 @@ function initializeApp() {
 }
 
 initializeApp();
+
+// TRADING HQ – PWA SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register(
+        "./service-worker.js"
+      );
+
+      await registration.update();
+
+      console.log("TRADING HQ update system is active.");
+    } catch (error) {
+      console.error("PWA registration failed:", error);
+    }
+  });
+}
