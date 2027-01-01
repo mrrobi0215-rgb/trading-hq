@@ -372,7 +372,96 @@
         <p class="muted">YOUR ACCOUNT</p>
         <h1>Profile</h1>
       </div>
+<!-- 2027 GOAL -->
+<div class="panel goal-entry-card" id="goal-entry-card">
+  <p class="muted">YOUR PERSONAL CHALLENGE</p>
+  <h2>2027 GOAL</h2>
+  <p class="muted">Your mission: earn 1,000,000 Ft this year.</p>
 
+  <div class="goal-preview">
+    <div class="goal-circle" id="goal-circle">
+      <div class="goal-circle-content">
+        <strong id="goal-earned-preview">0 Ft</strong>
+        <span id="goal-percent-preview">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="goal-entry-details">
+    <div>
+      <span class="muted">EARNED</span>
+      <strong id="goal-earned-small">0 Ft</strong>
+    </div>
+    <div>
+      <span class="muted">REMAINING</span>
+      <strong id="goal-remaining-small">1 000 000 Ft</strong>
+    </div>
+  </div>
+
+  <button class="primary-btn" id="open-goal-button">
+    Open 2027 Goal
+  </button>
+</div>
+
+<!-- GOAL DETAILS -->
+<section class="goal-details-page" id="goal-details-page" hidden>
+  <button class="goal-back-button" id="goal-back-button">
+    ← Back to Profile
+  </button>
+
+  <p class="muted">YOUR 2027 CHALLENGE</p>
+  <h2>1 MILLION CHALLENGE</h2>
+
+  <div class="goal-circle large-goal-circle" id="goal-circle-large">
+    <div class="goal-circle-content">
+      <strong id="goal-earned">0 Ft</strong>
+      <span id="goal-percent">0% COMPLETE</span>
+    </div>
+  </div>
+
+  <div class="goal-stats">
+    <div>
+      <span class="muted">TOTAL EARNED</span>
+      <strong id="goal-total-earned">0 Ft</strong>
+    </div>
+    <div>
+      <span class="muted">REMAINING</span>
+      <strong id="goal-remaining">1 000 000 Ft</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Add income</h3>
+
+    <label for="goal-income-amount">Amount (HUF)</label>
+    <input
+      type="number"
+      id="goal-income-amount"
+      min="1"
+      placeholder="Enter amount"
+    >
+
+    <label for="goal-income-source">Source</label>
+    <input
+      type="text"
+      id="goal-income-source"
+      placeholder="Where did you earn it?"
+    >
+
+    <button class="primary-btn" id="goal-add-income">
+      + Add Income
+    </button>
+
+    <p id="goal-message" class="muted"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Income history</h3>
+    <div id="goal-history">
+      <p class="muted">No income recorded yet.</p>
+    </div>
+  </div>
+</section>
       <div class="panel profile-card">
         <div class="avatar large">R</div>
         <h2>Trading HQ User</h2>

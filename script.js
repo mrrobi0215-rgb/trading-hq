@@ -1206,3 +1206,219 @@ if ("serviceWorker" in navigator) {
     }
   });
 }
+// =====================================
+// 2027 GOAL – SUPABASE INTEGRATION
+// =====================================
+
+const GOAL_TARGET = 1000000;
+
+function formatGoalFt(amount) {
+  return Math.round(amount).toLocaleString("hu-HU") + " Ft";
+}
+
+function updateGoalDisplay(total) {
+  const percent = Math.min(100, Math.floor((total / GOAL_TARGET) * 100));
+  const remaining = Math.max(0, GOAL_TARGET - total);
+
+  const circles = [
+    $("goal-circle"),
+    $("goal-circle-large")
+  ];
+
+  circles.forEach(circle => {
+    if (circle) {
+      const degrees = percent * 3.6;
+      circle.style.background = `
+        conic-gradient(
+          #19d879 0deg,
+          #19d879 ${degrees}deg,
+          #303a33 ${degrees}deg,
+          #303a33 360deg
+        )
+      `;
+    }
+  });
+
+  if ($("goal-earned-preview")) {
+    $("goal-earned-preview").textContent = formatGoalFt(total);
+  }
+
+  if ($("goal-earned-small")) {
+    $("goal-earned-small").textContent = formatGoalFt(total);
+  }
+
+  if ($("goal-percent-preview")) {
+    $("goal-percent-preview").textContent = percent + "%";
+  }
+
+  if ($("goal-earned")) {
+    $("goal-earned").textContent = formatGoalFt(total);
+  }
+
+  if ($("goal-total-earned")) {
+    $("goal-total-earned").textContent = formatGoalFt(total);
+  }
+
+  if ($("goal-percent")) {
+    $("goal-percent").textContent = percent + "% COMPLETE";
+  }
+
+  if ($("goal-remaining-small")) {
+    $("goal-remaining-small").textContent = formatGoalFt(remaining);
+  }
+
+  if ($("goal-remaining")) {
+    $("goal-remaining").textContent = formatGoalFt(remaining);
+  }
+}
+
+async function loadGoalIncome() {
+  const history = $("goal-history");
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("Please log in to view your goal.");
+    }
+
+    const { data, error } = await supabaseClient
+      .from("goal_income")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const total = data.reduce(
+      (sum, item) => sum + Number(item.amount),
+      0
+    );
+
+    updateGoalDisplay(total);
+
+    if (!history) return;
+
+    if (data.length === 0) {
+      history.innerHTML =
+        '<p class="muted">No income recorded yet.</p>';
+      return;
+    }
+
+    history.innerHTML = "";
+
+    data.forEach(item => {
+      const entry = document.createElement("div");
+      entry.className = "goal-history-item";
+
+      const details = document.createElement("div");
+
+      const source = document.createElement("span");
+      source.textContent = item.source;
+
+      const date = document.createElement("small");
+      date.className = "muted";
+      date.textContent = new Date(item.created_at).toLocaleDateString("hu-HU");
+
+      details.appendChild(source);
+      details.appendChild(document.createElement("br"));
+      details.appendChild(date);
+
+      const amount = document.createElement("strong");
+      amount.textContent = "+" + formatGoalFt(item.amount);
+
+      entry.appendChild(details);
+      entry.appendChild(amount);
+
+      history.appendChild(entry);
+    });
+
+  } catch (error) {
+    console.error("Goal loading error:", error);
+
+    if (history) {
+      history.textContent = "Could not load income data.";
+    }
+  }
+}
+
+// OPEN GOAL
+if ($("open-goal-button")) {
+  $("open-goal-button").addEventListener("click", async () => {
+    $("goal-entry-card").hidden = true;
+    $("goal-details-page").hidden = false;
+
+    await loadGoalIncome();
+  });
+}
+
+// BACK TO PROFILE
+if ($("goal-back-button")) {
+  $("goal-back-button").addEventListener("click", () => {
+    $("goal-details-page").hidden = true;
+    $("goal-entry-card").hidden = false;
+  });
+}
+
+// ADD INCOME
+if ($("goal-add-income")) {
+  $("goal-add-income").addEventListener("click", async () => {
+    const amountInput = $("goal-income-amount");
+    const sourceInput = $("goal-income-source");
+    const message = $("goal-message");
+    const button = $("goal-add-income");
+
+    const amount = Number(amountInput.value);
+    const source = sourceInput.value.trim();
+
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      message.textContent = "Enter a valid positive amount.";
+      return;
+    }
+
+    if (!source || source.length > 80) {
+      message.textContent = "Enter a source (maximum 80 characters).";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Saving income...";
+
+    try {
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error("Please log in first.");
+      }
+
+      const { error } = await supabaseClient
+        .from("goal_income")
+        .insert({
+          user_id: userData.user.id,
+          amount: amount,
+          source: source
+        });
+
+      if (error) throw error;
+
+      amountInput.value = "";
+      sourceInput.value = "";
+
+      message.textContent = "Income saved successfully!";
+
+      await loadGoalIncome();
+
+    } catch (error) {
+      console.error("Goal save error:", error);
+      message.textContent = error.message || "Could not save income.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+// INITIAL GOAL DISPLAY
+updateGoalDisplay(0);
+
+console.log("2027 GOAL system loaded.");
