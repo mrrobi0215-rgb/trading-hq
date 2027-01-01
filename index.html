@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,15 +7,56 @@
   <title>TRADING HQ</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080b09">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="TRADING HQ">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TRADING HQ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 
-<div class="app">
+<!-- LOGIN / REGISTER SCREEN -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-brand">TRADING<span>HQ</span></div>
+    <p class="auth-subtitle">YOUR PERSONAL TRADING DASHBOARD</p>
+
+    <div id="login-form">
+      <h1>Welcome back</h1>
+      <p class="auth-description">Sign in to your account.</p>
+      <label for="login-email">Email address</label>
+      <input id="login-email" type="email" autocomplete="email" placeholder="Enter your email">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password">
+      <button id="login-button" class="auth-button" type="button">Sign In</button>
+      <button id="forgot-button" class="auth-link" type="button">Forgot password?</button>
+      <p class="auth-switch">Don't have an account? <button id="show-register" class="auth-link" type="button">Create account</button></p>
+    </div>
+
+    <div id="register-form" hidden>
+      <h1>Create account</h1>
+      <p class="auth-description">Join TRADING HQ.</p>
+      <label for="register-name">Full name</label>
+      <input id="register-name" type="text" autocomplete="name" placeholder="Your name">
+      <label for="register-email">Email address</label>
+      <input id="register-email" type="email" autocomplete="email" placeholder="Enter your email">
+      <label for="register-password">Password</label>
+      <input id="register-password" type="password" autocomplete="new-password" placeholder="Create a password">
+      <button id="register-button" class="auth-button" type="button">Create Account</button>
+      <p class="auth-switch">Already have an account? <button id="show-login" class="auth-link" type="button">Sign in</button></p>
+    </div>
+
+    <div id="forgot-form" hidden>
+      <h1>Reset password</h1>
+      <p class="auth-description">Password recovery can be requested from your sign-in email.</p>
+      <button id="back-login" class="auth-button" type="button">Back to Login</button>
+    </div>
+
+    <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+    <p class="auth-footer">TRADING HQ · DEMO PLATFORM</p>
+  </div>
+</div>
+
+<div class="app" id="trading-app" style="display:none;">
 
   <header class="topbar">
     <div class="brand">TRADING<span>HQ</span></div>
@@ -100,6 +140,49 @@
       <div class="market-list" id="market-list"></div>
     </section>
 
+    <!-- ASSET DETAILS / CHART -->
+    <section class="page" id="asset-detail-page">
+      <button class="text-button asset-back" id="asset-back-button" type="button">← Back to Markets</button>
+      <div class="asset-title-row">
+        <div class="asset-icon asset-detail-icon" id="asset-detail-icon">A</div>
+        <div class="page-heading asset-heading">
+          <p class="muted" id="asset-symbol">AAPL</p>
+          <h1 id="asset-detail-name">Apple</h1>
+        </div>
+      </div>
+      <div class="asset-price-block">
+        <p class="muted">CURRENT DEMO PRICE</p>
+        <h2 id="asset-detail-price">$250.00</h2>
+        <p id="asset-detail-change" class="positive">+$3.09 (+1.25%)</p>
+      </div>
+      <div class="panel chart-panel">
+        <div class="chart-periods" id="chart-periods">
+          <button class="chart-period" data-range="1m">1 Minute</button>
+          <button class="chart-period" data-range="1h">1 Hour</button>
+          <button class="chart-period active" data-range="1d">1 Day</button>
+          <button class="chart-period" data-range="1w">1 Week</button>
+          <button class="chart-period" data-range="1mo">1 Month</button>
+          <button class="chart-period" data-range="1y">1 Year</button>
+        </div>
+        <div class="chart-container">
+          <canvas id="asset-chart" aria-label="Interactive illustrative asset price chart" role="img"></canvas>
+          <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true"></div>
+        </div>
+        <p class="muted chart-disclaimer">Illustrative demo chart, not historical market prices. Demo values refresh when the page requests updated data.</p>
+        <div class="asset-stats">
+          <div><span class="muted">Day high</span><strong id="asset-day-high">—</strong></div>
+          <div><span class="muted">Day low</span><strong id="asset-day-low">—</strong></div>
+          <div><span class="muted">Market cap</span><strong id="asset-market-cap">—</strong></div>
+          <div><span class="muted">Volume</span><strong id="asset-volume">—</strong></div>
+        </div>
+        <div class="asset-description">
+          <p class="muted">ABOUT THIS ASSET</p>
+          <p id="asset-description-text">Asset information.</p>
+        </div>
+        <button class="primary-button asset-trade-button" id="asset-trade-button" type="button">Trade</button>
+      </div>
+    </section>
+
     <!-- TRADE -->
     <section class="page" id="trade-page">
       <div class="page-heading">
@@ -123,10 +206,13 @@
           <option value="SOL">Solana</option>
         </select>
 
-        <label for="trade-amount">Amount (USD)</label>
+        <label for="trade-amount">Amount (selected currency)</label>
         <input id="trade-amount" type="number" min="1" placeholder="Enter amount">
 
-        <button class="primary-button" id="buy-button">Buy in demo</button>
+        <div class="trade-actions">
+          <button class="primary-button" id="buy-button">Buy in demo</button>
+          <button class="secondary-button" id="sell-button" type="button">Sell in demo</button>
+        </div>
         <p id="trade-message" class="message"></p>
       </div>
     </section>
@@ -281,84 +367,65 @@
     </section>
 
     <!-- PROFILE -->
-    
-<!-- PROFILE -->
-<section class="page" id="profile-page">
-  <div class="page-heading">
-    <p class="muted">YOUR ACCOUNT</p>
-    <h1>Profile</h1>
-  </div>
+    <section class="page" id="profile-page">
+      <div class="page-heading">
+        <p class="muted">YOUR ACCOUNT</p>
+        <h1>Profile</h1>
+      </div>
 
-  <div class="panel profile-card">
-    <div class="avatar large">R</div>
-    <h2>Trading HQ User</h2>
-    <p class="muted">Demo account</p>
-  </div>
+      <div class="panel profile-card">
+        <div class="avatar large">R</div>
+        <h2>Trading HQ User</h2>
+        <p class="muted">Demo account</p>
+      </div>
 
-  <div class="panel">
-    <div class="profile-row">
-      <span>Account type</span>
-      <strong>Demo</strong>
-    </div>
-    <div class="profile-row">
-      <span>Base currency</span>
-      <strong id="profile-currency">USD</strong>
-    </div>
-    <div class="profile-row">
-      <span>Platform</span>
-      <strong>TRADING HQ</strong>
-    </div>
-  </div>
+      <div class="panel">
+        <div class="profile-row">
+          <span>Account type</span>
+          <strong>Demo</strong>
+        </div>
+        <div class="profile-row">
+          <span>Base currency</span>
+          <strong id="profile-currency">USD</strong>
+        </div>
+        <div class="profile-row">
+          <span>Platform</span>
+          <strong>TRADING HQ</strong>
+        </div>
+      </div>
 
-<!-- CONTACT / SUPPORT -->
-<div class="panel profile-extra">
-  <p class="muted">NEED HELP?</p>
-  <h2>Contact / Support</h2>
-  <p class="muted">Get help with your TRADING HQ account.</p>
-  <button class="primary-btn" id="support-button">
-    Contact Support
-  </button>
-</div>
+      <!-- CONTACT / SUPPORT -->
+      <div class="panel profile-extra">
+        <p class="muted">NEED HELP?</p>
+        <h2>Contact / Support</h2>
+        <p class="muted">Get help with your TRADING HQ account.</p>
+        <button class="primary-btn" id="support-button">Contact Support</button>
+      </div>
 
-<!-- TRADING HQ AI -->
-<div class="panel profile-extra">
-  <p class="muted">YOUR PERSONAL ASSISTANT</p>
-  <h2>TRADING HQ AI</h2>
-  <p class="muted">Your AI assistant for learning and platform support.</p>
-  <button class="primary-btn" id="ai-button">
-    Open AI Assistant
-  </button>
-  <p class="muted" id="ai-message"></p>
-</div>
+      <!-- TRADING HQ AI -->
+      <div class="panel profile-extra">
+        <p class="muted">YOUR PERSONAL ASSISTANT</p>
+        <h2>TRADING HQ AI</h2>
+        <p class="muted">Your AI assistant for learning and platform support.</p>
+        <button class="primary-btn" id="ai-button">Open AI Assistant</button>
+        <p class="muted" id="ai-message"></p>
+      </div>
 
-  <!-- REDEEM CODE -->
-  <div class="panel redeem-panel">
-    <p class="muted">SPECIAL ACCESS</p>
-    <h2>Redeem Code</h2>
-    <p class="muted">Enter your invitation code to unlock access.</p>
-
-    <input
-      type="text"
-      id="redeem-code"
-      placeholder="Enter your code"
-      autocomplete="off"
-    >
-
-    <button class="primary-btn" id="redeem-button">
-      Redeem Code
-    </button>
-
-    <p id="redeem-message" class="muted"></p>
-  </div>
-</section>
-s
+      <!-- REDEEM CODE -->
+      <div class="panel redeem-panel">
+        <p class="muted">SPECIAL ACCESS</p>
+        <h2>Redeem Code</h2>
+        <p class="muted">Enter your invitation code to unlock access.</p>
+        <input type="text" id="redeem-code" placeholder="Enter your code" autocomplete="off">
+        <button class="primary-btn" id="redeem-button">Redeem Code</button>
+        <p id="redeem-message" class="muted"></p>
+      </div>
     </section>
 
   </main>
 
   <!-- RESPONSIVE NAVIGATION -->
   <nav class="bottom-nav">
-
     <button class="nav-btn active" data-page="home">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 10.5L12 3L21 10.5V20H14.5V14H9.5V20H3V10.5Z"
@@ -405,11 +472,11 @@ s
       </svg>
       <small>Profile</small>
     </button>
-
   </nav>
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 </body>
 </html>

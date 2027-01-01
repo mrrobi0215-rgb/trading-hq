@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "trading-hq-v1";
+const CACHE_NAME = "trading-hq-v2";
 
 const APP_FILES = [
   "./",
